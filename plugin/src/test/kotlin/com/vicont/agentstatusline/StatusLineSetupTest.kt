@@ -153,4 +153,33 @@ class StatusLineSetupTest {
         assertEquals("mine", command())
         assertFalse(setup.isConnected(file))
     }
+
+    @Test
+    fun `customized wrapper is preserved on disconnect and rejected on reconnect`() {
+        settings()
+        setup.connect(Agent.CLAUDE, file)
+        val changed = parseObject(Files.readString(file))!!
+        changed.obj("statusLine")!!.addProperty("command", command() + " | cat")
+        settings(changed.toString())
+        val before = Files.readString(file)
+        setup.disconnect(file)
+        assertEquals(before, Files.readString(file))
+        assertThrows(SetupException::class.java) { setup.connect(Agent.CLAUDE, file) }
+        assertEquals(before, Files.readString(file))
+    }
+
+    @Test
+    fun `apostrophes in the script path survive reconnect and disconnect`() {
+        settings()
+        val quotedSetup = StatusLineSetup(root.resolve("O'Neil store"))
+        quotedSetup.connect(Agent.CLAUDE, file)
+        assertTrue(quotedSetup.isConnected(file))
+        val connected = Files.readString(file)
+        quotedSetup.connect(Agent.CLAUDE, file)
+        assertEquals(connected, Files.readString(file))
+        assertEquals("old {}", run("/bin/sh", command(), "{}"))
+        quotedSetup.disconnect(file)
+        assertEquals(original, Files.readString(file))
+    }
+
 }

@@ -69,6 +69,9 @@ class AgentStatusTest {
         assertNull(parseClaude("[]"))
         val old = parseClaude(claude)!!
         assertEquals(old, old.updatedBy(parseClaude("""{"session_id":"demo"}""")!!))
+        assertEquals(old, old.updatedBy(parseClaude("{}")!!))
+        assertEquals(old, old.updatedBy(parseClaude("""{"unknown":true}""")!!))
+        assertEquals(old, old.updatedBy(parseAntigravity("{}", now)!!))
         assertEquals(0L, old.updatedBy(old.copy(contextTokens = 0)).contextTokens)
         assertEquals(AgentStatus("new"), old.updatedBy(parseClaude("""{"session_id":"new"}""")!!))
     }

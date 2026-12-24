@@ -1,10 +1,10 @@
 # Agent Status Line
 
-A WebStorm plugin that shows context size and rate limits right under the terminal, for Claude Code, Codex and Antigravity CLI.
+A free, open-source WebStorm plugin that shows context usage and rate limits for Claude Code, Codex and Antigravity CLI, right below each terminal tab.
 
 ![The panel for Claude Code, Codex and Antigravity CLI](docs/screenshots/1-panel.png)
 
-- **Context against your own budget**, 150k tokens by default. On a 1M model, 150k reads as a harmless "15%", so a chat that has grown too long is easy to miss.
+- **Context against your own budget**, 150k tokens by default. A session using 150k tokens fills only 15% of a 1M context window, but reaches 100% of your chosen budget.
 - **5-hour and weekly limits** with the time until reset.
 - **Model name and reasoning effort.**
 - **A separate panel for each terminal tab.** It appears while the agent runs.
@@ -15,6 +15,15 @@ A WebStorm plugin that shows context size and rate limits right under the termin
 | Yellow | from 80% | from 60% to 85% |
 | Red | from 100%, marked `OVER` | above 85% |
 
+<details>
+<summary>See the over-budget warning</summary>
+
+![A 141k-token session exceeds a custom 100k budget](docs/screenshots/2-over-budget.png)
+
+The screenshot uses a custom 100k budget. The default is 150k.
+
+</details>
+
 ## Requirements
 
 - WebStorm 2026.3 on macOS. Other JetBrains IDEs are not tested. Windows, WSL and remote development are not supported.
@@ -22,9 +31,16 @@ A WebStorm plugin that shows context size and rate limits right under the termin
 
 ## Getting started
 
-The plugin is not on JetBrains Marketplace yet, so build it and install it from disk:
+The plugin is not on JetBrains Marketplace yet. For now, build the ZIP and install it from disk. You need Git and Java 25 to run the build; see [Development](#development) for build details.
 
-1. Run `cd plugin && ./gradlew buildPlugin`.
+1. Clone this repository and build the plugin:
+
+   ```sh
+   git clone https://github.com/vkomolaev/agent-statusline.git
+   cd agent-statusline/plugin
+   ./gradlew buildPlugin
+   ```
+
 2. In **Settings | Plugins**, open the gear menu, choose **Install Plugin from Disk…** and pick the zip from `plugin/build/distributions`.
 3. Open a new terminal tab and run `claude`, `codex` or `agy`.
 4. For Claude Code and Antigravity CLI, click **Connect** in the panel. Codex needs no setup.
@@ -33,9 +49,18 @@ The plugin is not on JetBrains Marketplace yet, so build it and install it from 
 
 **Settings | Tools | Agent Status Line** has the context budget, extra settings folders (for example, a second Claude profile) and the **Connect** and **Disconnect** buttons.
 
+<details>
+<summary>See the settings and connection controls</summary>
+
+![Context budget, extra profile folders, and connection controls](docs/screenshots/3-settings.png)
+
+</details>
+
 ## Uninstalling
 
-Click **Disconnect** in **Settings | Tools | Agent Status Line** before you remove the plugin. If you forget, your status line still works as long as `~/.agent-status-line` stays in place.
+Click **Disconnect** in **Settings | Tools | Agent Status Line** before you remove the plugin. This restores the previous status line unless you have edited the installed command yourself. If you customized it, remove the plugin wrapper from that command manually.
+
+The scripts and backups in `~/.agent-status-line` remain after disconnecting. You can delete this folder after disconnecting every profile and checking that no settings still reference it. If you uninstall without disconnecting, keep the folder so the installed command can still run.
 
 ## FAQ
 
@@ -59,10 +84,13 @@ The agent does not always report them, for example when you pay per API use. The
 
 ## Privacy
 
-The plugin makes no network requests, does not open the agents' token files and does not store conversations. It reads:
+The plugin makes no network requests, sends no telemetry and does not create copies of conversations. It reads local data:
 
 - **Claude Code and Antigravity CLI:** the JSON they pass to the status line command. It is kept in a temporary file per terminal tab and removed when the agent exits or the tab closes.
-- **Codex:** session logs in `~/.codex/sessions`, and the list of files open in Codex processes (`lsof`).
+- **Codex:** session logs in `~/.codex/sessions` and any extra folders you configure, plus the list of files open in Codex processes (`lsof`). These logs can contain conversations; the plugin extracts model, context and limit information for the panel.
+- **Connect and Disconnect:** agent `settings.json` files. Connect saves a full settings backup and the previous status line command in `~/.agent-status-line`. These copies are readable only by your user account, but can include secrets already present in your settings. They remain after Disconnect.
+
+The plugin does not read agent authentication files. Temporary status records can include paths and session identifiers; after an IDE crash, they are cleaned up when a new terminal starts. Do not share status records or settings backups.
 
 ## Report a problem
 
@@ -81,6 +109,6 @@ The plugin makes no network requests, does not open the agents' token files and 
     terminal/check.sh
     cd plugin && ./gradlew check buildPlugin verifyPlugin
 
-The first build downloads WebStorm and Java 25. On Apple Silicon, run Gradle with an ARM build of Java, otherwise the tests do not start. To use an installed WebStorm, add `-PwebstormPath=/Applications/WebStorm.app`. `fixtures/` has synthetic sample data for each agent.
+The first build downloads WebStorm and any missing Java 25 toolchain. On Apple Silicon, run Gradle with an ARM build of Java, otherwise the tests do not start. To use an installed WebStorm, add `-PwebstormPath=/Applications/WebStorm.app`. `fixtures/` has synthetic sample data for each agent.
 
 This is an independent project, not affiliated with the makers of these agents. [MIT license](LICENSE).

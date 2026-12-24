@@ -113,3 +113,4 @@ CTX_TXT="$(fmt_tok "$IN_TOK")/$(fmt_tok "$WARN_TOK")"
 (( WPCT >= 100 )) && CTX_TXT="${BOLD}${RED}${CTX_TXT} OVER${RESET}"
 echo -e "${ALERT}${BAR_COLOR}${BAR}${RESET} ${WPCT}% ctx ${CTX_TXT} ${DIM}(${PCT}% of $(fmt_tok "$CTX_MAX"))${RESET} | ${YELLOW}${COST_FMT}${RESET} | ⏱️ ${MINS}m | ${DIM}↓$(fmt_tok "$OUT_TOK")${RESET}"
 [ -n "$LIMITS" ] && echo -e "$LIMITS"
+exit 0

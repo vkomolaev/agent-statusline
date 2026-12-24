@@ -4,3 +4,12 @@ plugin/.gradle
 plugin/.kotlin
 plugin/.intellijPlatform
 plugin/build
+
+# Local credentials and release material must not enter source control.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx

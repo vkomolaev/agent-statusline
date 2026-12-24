@@ -27,7 +27,7 @@ data class AgentStatus(
 ) {
     /** Applies a newer record: gaps are filled from this one only within the same session. */
     fun updatedBy(next: AgentStatus): AgentStatus =
-        if (next.sessionId != sessionId) next
+        if (next.sessionId != null && next.sessionId != sessionId) next
         else AgentStatus(
             sessionId,
             next.model ?: model,

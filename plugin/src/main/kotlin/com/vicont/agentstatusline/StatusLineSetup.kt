@@ -29,13 +29,17 @@ class StatusLineSetup(private val dir: Path, private val beforeReplace: () -> Un
     private val script = dir.resolve("statusline.sh")
 
     fun isConnected(settings: Path): Boolean =
-        try { settings.exists() && isOurs(parse(settings, settings.readText())) } catch (_: Exception) { false }
+        try { settings.exists() && isOurs(parse(settings, settings.readText()), settings.toRealPath()) } catch (_: Exception) { false }
 
     fun connect(agent: Agent, settings: Path) = guarded(settings) {
         Files.createDirectories(dir)
         privately(script, StatusLineSetup::class.java.getResource("/statusline.sh")!!.readText())
         edit(settings) { root, target ->
-            if (isOurs(root)) return@edit false
+            if (isOurs(root, target)) return@edit false
+            val existingCommand = root.obj(KEY)?.text("command")
+            if (existingCommand != null && (quote(script) in existingCommand || script.toString() in existingCommand)) {
+                throw SetupException("The status line in $settings was customized after connecting; restore or remove its plugin command before reconnecting")
+            }
             val previous = root.obj(KEY)
             val key = key(target)
             val commandFile = dir.resolve("$key.sh")
@@ -48,7 +52,7 @@ class StatusLineSetup(private val dir: Path, private val beforeReplace: () -> Un
             if (command != null) privately(commandFile, command + "\n") else Files.deleteIfExists(commandFile)
             root.add(KEY, (previous?.deepCopy() ?: JsonObject()).apply {
                 addProperty("type", "command")
-                addProperty("command", "sh ${quote(script)} ${agent.command} ${quote(commandFile)}")
+                addProperty("command", installedCommand(agent, target))
                 if (agent == Agent.ANTIGRAVITY) addProperty("enabled", true)
             })
             true
@@ -57,7 +61,7 @@ class StatusLineSetup(private val dir: Path, private val beforeReplace: () -> Un
 
     fun disconnect(settings: Path) = guarded(settings) {
         if (settings.exists()) edit(settings) { root, target ->
-            if (!isOurs(root)) return@edit false
+            if (!isOurs(root, target)) return@edit false
             val saved = dir.resolve("${key(target)}.json")
             val state = if (saved.exists()) parse(saved, saved.readText()) else throw SetupException("Previous status line not found: $saved")
             if (state.get("existed").asBoolean) root.add(KEY, state.get(KEY)) else root.remove(KEY)
@@ -73,7 +77,7 @@ class StatusLineSetup(private val dir: Path, private val beforeReplace: () -> Un
             val root = if (before == null) JsonObject() else parse(settings, before)
             if (!change(root, target)) return
             // Only the state before connecting is worth keeping.
-            if (before != null && !isOurs(parse(settings, before))) privately(dir.resolve("${key(target)}.backup.json"), before)
+            if (before != null && !isOurs(parse(settings, before), target)) privately(dir.resolve("${key(target)}.backup.json"), before)
             val temp = Files.createTempFile(target.parent, ".${target.name}", ".tmp")
             try {
                 Files.writeString(temp, GSON.toJson(root) + if (before == null || before.endsWith("\n")) "\n" else "")
@@ -98,7 +102,13 @@ class StatusLineSetup(private val dir: Path, private val beforeReplace: () -> Un
         }
     }
 
-    private fun isOurs(root: JsonObject) = root.obj(KEY)?.text("command")?.contains(script.toString()) == true
+    private fun installedCommand(agent: Agent, target: Path) =
+        "sh ${quote(script)} ${agent.command} ${quote(dir.resolve("${key(target)}.sh"))}"
+
+    private fun isOurs(root: JsonObject, target: Path): Boolean {
+        val command = root.obj(KEY)?.text("command") ?: return false
+        return CONNECTABLE.any { command == installedCommand(it, target) }
+    }
 
     private fun parse(file: Path, text: String): JsonObject =
         try {
