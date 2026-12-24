@@ -1,0 +1,6 @@
+.DS_Store
+.idea
+plugin/.gradle
+plugin/.kotlin
+plugin/.intellijPlatform
+plugin/build

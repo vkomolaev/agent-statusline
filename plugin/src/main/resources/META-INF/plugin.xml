@@ -1,0 +1,43 @@
+<idea-plugin require-restart="true">
+    <id>com.vicont.agentstatusline</id>
+    <name>Agent Status Line</name>
+    <vendor url="https://github.com/vkomolaev/agent-statusline">vicont</vendor>
+    <description><![CDATA[
+<p>See context size and rate limits of your coding agents right under the terminal: Claude Code, Codex and Antigravity CLI in one panel.</p>
+<ul>
+  <li>Context in tokens against your own budget, 150k by default. A large model window no longer hides a chat that has grown too long.</li>
+  <li>5-hour and weekly limits with the time until reset, marked green, yellow or red.</li>
+  <li>Model name and reasoning effort.</li>
+  <li>A separate panel for each terminal tab. It appears while the agent runs.</li>
+</ul>
+<p><b>Requirements:</b> WebStorm 2026.3 on macOS, with the Reworked terminal engine. Windows, WSL and remote development are not supported.</p>
+<p><b>Setup:</b> Codex needs none. For Claude Code and Antigravity CLI, click <b>Connect</b> in the panel. The plugin then adds its script to the <code>statusLine</code> command in the agent's <code>settings.json</code>. Your previous status line keeps working, and a backup of the settings is saved.</p>
+<p><b>Before uninstalling</b>, click <b>Disconnect</b> in <b>Settings | Tools | Agent Status Line</b>. Otherwise the script stays in the agent's settings.</p>
+<p><b>Privacy:</b> the plugin makes no network requests. It reads the status data that Claude Code and Antigravity CLI pass to their status line, and the local session logs of Codex.</p>
+<p><b>Known limitation:</b> when two Codex sessions run in the same folder, the panel may show only their limits. Start Codex with <code>codex --no-daemon</code> to always see the context.</p>
+<p><a href="https://github.com/vkomolaev/agent-statusline">Source code and bug reports</a>. This is an independent plugin, not affiliated with the makers of these agents.</p>
+    ]]></description>
+    <change-notes><![CDATA[<p>First release.</p>]]></change-notes>
+
+    <dependencies>
+        <plugin id="com.intellij.modules.os.mac"/>
+        <plugin id="org.jetbrains.plugins.terminal"/>
+        <module name="intellij.terminal.frontend"/>
+    </dependencies>
+
+    <extensions defaultExtensionNs="org.jetbrains.plugins.terminal">
+        <shellExecOptionsCustomizer implementation="com.vicont.agentstatusline.StatusFileCustomizer"/>
+    </extensions>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <notificationGroup id="Agent Status Line" displayType="STICKY_BALLOON"/>
+        <postStartupActivity implementation="com.vicont.agentstatusline.ConnectionOffer"/>
+        <applicationConfigurable parentId="tools" id="com.vicont.agentstatusline" displayName="Agent Status Line"
+                                 instance="com.vicont.agentstatusline.SettingsPage"/>
+    </extensions>
+
+    <projectListeners>
+        <listener class="com.vicont.agentstatusline.TerminalTabs"
+                  topic="com.intellij.terminal.frontend.toolwindow.TerminalTabsManagerListener"/>
+    </projectListeners>
+</idea-plugin>

@@ -1,0 +1,4 @@
+# Merge into ~/.codex/config.toml: Codex has a built-in status line, not a script.
+[tui]
+status_line = ["model-with-reasoning", "fast-mode", "current-dir", "git-branch", "context-used", "total-input-tokens", "total-output-tokens", "estimated-thread-cost", "thread-credits", "five-hour-limit", "weekly-limit"]
+status_line_use_colors = true
