@@ -31,17 +31,8 @@ The screenshot uses a custom 100k budget. The default is 150k.
 
 ## Getting started
 
-The plugin is not on JetBrains Marketplace yet. For now, build the ZIP and install it from disk. You need Git and Java 25 to run the build; see [Development](#development) for build details.
-
-1. Clone this repository and build the plugin:
-
-   ```sh
-   git clone https://github.com/vkomolaev/agent-statusline.git
-   cd agent-statusline/plugin
-   ./gradlew buildPlugin
-   ```
-
-2. In **Settings | Plugins**, open the gear menu, choose **Install Plugin from Disk…** and pick the zip from `plugin/build/distributions`.
+1. In **Settings | Plugins | Marketplace**, search for **Agent Status Line** and click **Install**. You can also start from the [plugin page](https://plugins.jetbrains.com/plugin/37722-agent-status-line).
+2. Restart WebStorm.
 3. Open a new terminal tab and run `claude`, `codex` or `agy`.
 4. For Claude Code and Antigravity CLI, click **Connect** in the panel. Codex needs no setup.
 
@@ -106,8 +97,22 @@ The plugin does not read agent authentication files. Temporary status records ca
 
 ## Development
 
-    terminal/check.sh
-    cd plugin && ./gradlew check buildPlugin verifyPlugin
+To build the plugin, you need Git and Java 25:
+
+```sh
+git clone https://github.com/vkomolaev/agent-statusline.git
+cd agent-statusline/plugin
+./gradlew buildPlugin
+```
+
+To install your build, open **Settings | Plugins**, choose **Install Plugin from Disk…** in the gear menu and pick the zip from `plugin/build/distributions`.
+
+Run all checks from the repository root:
+
+```sh
+terminal/check.sh
+cd plugin && ./gradlew check buildPlugin verifyPlugin
+```
 
 The first build downloads WebStorm and any missing Java 25 toolchain. On Apple Silicon, run Gradle with an ARM build of Java, otherwise the tests do not start. To use an installed WebStorm, add `-PwebstormPath=/Applications/WebStorm.app`. `fixtures/` has synthetic sample data for each agent.
 
