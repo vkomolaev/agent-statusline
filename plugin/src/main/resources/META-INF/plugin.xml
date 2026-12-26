@@ -17,7 +17,7 @@
 <p><b>Known limitation:</b> when two Codex sessions run in the same folder, the panel may show only their limits. Start Codex with <code>codex --no-daemon</code> to always see the context.</p>
 <p><a href="https://github.com/vkomolaev/agent-statusline">Source code and bug reports</a>. This is an independent plugin, not affiliated with the makers of these agents.</p>
     ]]></description>
-    <change-notes><![CDATA[<p>First release.</p>]]></change-notes>
+    <change-notes><![CDATA[<p>If the plugin crashes or freezes the IDE, you can now send an error report to its author through JetBrains Marketplace.</p>]]></change-notes>
 
     <dependencies>
         <plugin id="com.intellij.modules.os.mac"/>
