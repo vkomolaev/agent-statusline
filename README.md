@@ -75,13 +75,15 @@ The agent does not always report them, for example when you pay per API use. The
 
 ## Privacy
 
-The plugin makes no network requests, sends no telemetry and does not create copies of conversations. It reads local data:
+The plugin itself makes no network requests, sends no telemetry and does not create copies of conversations. It reads local data:
 
 - **Claude Code and Antigravity CLI:** the JSON they pass to the status line command. It is kept in a temporary file per terminal tab and removed when the agent exits or the tab closes.
 - **Codex:** session logs in `~/.codex/sessions` and any extra folders you configure, plus the list of files open in Codex processes (`lsof`). These logs can contain conversations; the plugin extracts model, context and limit information for the panel.
 - **Connect and Disconnect:** agent `settings.json` files. Connect saves a full settings backup and the previous status line command in `~/.agent-status-line`. These copies are readable only by your user account, but can include secrets already present in your settings. They remain after Disconnect.
 
 The plugin does not read agent authentication files. Temporary status records can include paths and session identifiers; after an IDE crash, they are cleaned up when a new terminal starts. Do not share status records or settings backups.
+
+If the plugin crashes or freezes the IDE, the IDE can send an error report (stack trace or thread dumps, OS, IDE and plugin versions) to JetBrains Marketplace, where the plugin's author can read it. It is sent automatically only if you enabled automatic error reports in the IDE; otherwise the IDE asks you first.
 
 ## Report a problem
 

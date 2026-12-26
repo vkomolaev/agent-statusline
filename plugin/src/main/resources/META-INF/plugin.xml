@@ -13,7 +13,7 @@
 <p><b>Requirements:</b> WebStorm 2026.3 on macOS, with the Reworked terminal engine. Windows, WSL and remote development are not supported.</p>
 <p><b>Setup:</b> Codex needs none. For Claude Code and Antigravity CLI, click <b>Connect</b> in the panel. The plugin then adds its script to the <code>statusLine</code> command in the agent's <code>settings.json</code>. Your previous status line keeps working, and a backup of the settings is saved.</p>
 <p><b>Before uninstalling</b>, click <b>Disconnect</b> in <b>Settings | Tools | Agent Status Line</b>. Otherwise the script stays in the agent's settings.</p>
-<p><b>Privacy:</b> the plugin makes no network requests. It reads the status data that Claude Code and Antigravity CLI pass to their status line, and the local session logs of Codex.</p>
+<p><b>Privacy:</b> the plugin itself makes no network requests. It reads the status data that Claude Code and Antigravity CLI pass to their status line, and the local session logs of Codex. If the plugin crashes or freezes the IDE, the IDE can send an error report (stack trace or thread dumps, OS, IDE and plugin versions) to JetBrains Marketplace, where the plugin's author can read it. It is sent automatically only if you enabled automatic error reports in the IDE; otherwise the IDE asks you first.</p>
 <p><b>Known limitation:</b> when two Codex sessions run in the same folder, the panel may show only their limits. Start Codex with <code>codex --no-daemon</code> to always see the context.</p>
 <p><a href="https://github.com/vkomolaev/agent-statusline">Source code and bug reports</a>. This is an independent plugin, not affiliated with the makers of these agents.</p>
     ]]></description>
@@ -30,6 +30,7 @@
     </extensions>
 
     <extensions defaultExtensionNs="com.intellij">
+        <errorHandler implementation="com.intellij.diagnostic.JetBrainsMarketplaceErrorReportSubmitter"/>
         <notificationGroup id="Agent Status Line" displayType="STICKY_BALLOON"/>
         <postStartupActivity implementation="com.vicont.agentstatusline.ConnectionOffer"/>
         <applicationConfigurable parentId="tools" id="com.vicont.agentstatusline" displayName="Agent Status Line"
